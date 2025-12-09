@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tanner Knight — Resume</title>
+  <style>
+    .home-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--accent);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.home-btn:hover {
+  background: #094f83;
+  transform: translateY(-2px);
+}
+
+    :root{
+      --accent:#0b6fb1;
+      --muted:#666;
+      --bg:#f7f9fb;
+      --card:#ffffff;
+      --maxw:900px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#111;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:30px 20px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .resume {
+      width:100%;
+      max-width:var(--maxw);
+      background:var(--card);
+      box-shadow:0 6px 20px rgba(12,30,60,0.08);
+      border-radius:12px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:0;
+    }
+
+    @media (max-width:880px){
+      .resume{grid-template-columns: 1fr; padding:0;}
+    }
+
+    .main {
+      padding:28px 36px;
+    }
+
+    .side {
+      background:linear-gradient(180deg, rgba(11,111,177,0.06), rgba(11,111,177,0.02));
+      padding:28px 24px;
+      border-left:1px solid rgba(11,111,177,0.06);
+    }
+    @media (max-width:880px){
+      .side{order:2;border-left:none;border-top:1px solid rgba(11,111,177,0.06);}
+    }
+
+    header{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:6px;
+    }
+    header h1{
+      margin:0;
+      font-size:1.6rem;
+      letter-spacing: -0.4px;
+    }
+    .contact{
+      text-align:right;
+      font-size:0.95rem;
+      color:var(--muted);
+    }
+    .contact a{ color:inherit; text-decoration:none; }
+
+    h2{
+      font-size:0.95rem;
+      margin:18px 0 8px 0;
+      color:var(--accent);
+      letter-spacing:0.6px;
+    }
+
+    .muted { color:var(--muted); font-size:0.95rem; }
+
+    .section {
+      margin-bottom:14px;
+    }
+
+    .edu, .job {
+      margin-bottom:12px;
+    }
+    .job .title-row, .edu .title-row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:baseline;
+      margin-bottom:6px;
+    }
+    .job .role{ font-weight:600; }
+    .job .meta, .edu .meta { font-size:0.9rem; color:var(--muted); }
+
+    ul.res-list {
+      margin:6px 0 0 0;
+      padding-left:18px;
+    }
+    ul.res-list li{ margin:6px 0; line-height:1.45; }
+
+    /* Side column details */
+    .side h3{ margin:6px 0 8px 0; font-size:0.9rem; color:#073b59; }
+    .skills-list { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(1, minmax(0,1fr)); gap:6px; }
+    @media(min-width:520px){ .skills-list{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+    .pill {
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(11,111,177,0.06);
+      color:#073b59;
+      font-size:0.9rem;
+    }
+
+    .footer-note{ font-size:0.85rem; color:var(--muted); margin-top:16px; }
+
+    /* Print friendly */
+    @media print{
+      body{padding:0}
+      .resume{box-shadow:none;border-radius:0;max-width:100%}
+      .side{border-left:1px solid #ddd}
+    }
+  </style>
+</head>
+<body>
+<a class="home-btn" href="../index.html">Home</a>
+  <article class="resume" role="document" aria-label="Resume — Tanner Knight">
+    <section class="main">
+      <header>
+        <div>
+          <h1>Tanner Knight</h1>
+          <div class="muted">Bachelor of Science — Accountancy (Brigham Young University, Apr 2028)</div>
+        </div>
+        <div class="contact" aria-hidden="false">
+          <div>801-678-0799</div>
+          <div><a href="mailto:tannerknight03@gmail.com">tannerknight03@gmail.com</a></div>
+        </div>
+      </header>
+
+      <div class="section">
+        <h2>Education</h2>
+        <div class="edu">
+          <div class="title-row">
+            <div><strong>Brigham Young University</strong></div>
+            <div class="meta">Apr 2028 • Provo, UT</div>
+          </div>
+          <div class="meta">Bachelor of Science: Accountancy — GPA 3.4</div>
+          <div class="meta" style="margin-top:6px;"><strong>Relevant Coursework:</strong> SQL, VBA, HTML, SolidWorks</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Experience</h2>
+
+        <div class="job">
+          <div class="title-row">
+            <div class="role">Warehouse Technician — SCBA Sales and Rentals</div>
+            <div class="meta">Nov 2024 – Present • Lindon, UT</div>
+          </div>
+          <ul class="res-list">
+            <li>Work in a team setting to prepare and ship refurbished firefighter equipment.</li>
+            <li>Use machinery and equipment to repair pieces of equipment.</li>
+            <li>Organize and operate in a clean, detail-oriented work environment to ensure accurate order fulfillment.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="title-row">
+            <div class="role">Shift Manager — Riverside Country Club Pool</div>
+            <div class="meta">May 2025 – Sep 2025 • Provo, UT</div>
+          </div>
+          <ul class="res-list">
+            <li>Managed transactions and maintained sales and payment records accurately.</li>
+            <li>Supervised 5–7 lifeguards to ensure efficient operations and a safe environment.</li>
+            <li>Served as the primary point of contact for country club members to address concerns.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="title-row">
+            <div class="role">Bookkeeper — Forte Ventures LLC</div>
+            <div class="meta">Jul 2024 – Jun 2025 • Provo, UT</div>
+          </div>
+          <ul class="res-list">
+            <li>Handled Accounts Receivable and Accounts Payable.</li>
+            <li>Operated QuickBooks in an organized manner.</li>
+            <li>Demonstrated accuracy and consistency in handling sensitive financial information.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Volunteer Experience</h2>
+        <div class="job">
+          <div class="title-row">
+            <div class="role">Missionary — Church of Jesus Christ of Latter-Day Saints</div>
+            <div class="meta">May 2022 – Jun 2024 • Tucson, AZ</div>
+          </div>
+          <ul class="res-list">
+            <li>Developed organizational skills and effective planning strategies.</li>
+            <li>Worked with minimal supervision to achieve goals.</li>
+            <li>Mentored and trained new missionaries in a leadership/training role.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Sidebar — skills and interests">
+      <div>
+        <h3>Skills & Technical</h3>
+        <div class="skills" style="margin-bottom:10px;">
+          <div class="pill">Microsoft Excel</div>
+          <div class="pill">QuickBooks</div>
+          <div class="pill">SQL</div>
+          <div class="pill">VBA</div>
+          <div class="pill">SolidWorks</div>
+        </div>
+
+        <h3>Professional</h3>
+        <ul class="skills-list" style="margin-top:8px;">
+          <li class="muted">Organized</li>
+          <li class="muted">Team-oriented</li>
+          <li class="muted">Detail-oriented</li>
+          <li class="muted">Extraverted</li>
+        </ul>
+
+        <h3 style="margin-top:14px;">Interests</h3>
+        <div class="muted" style="margin-bottom:8px;">
+          Outdoor activities — hiking, watersports, winter sports, athletics.
+        </div>
+
+        <div class="footer-note">
+          Source: Converted from uploaded resume (PDF).
+        </div>
+      </div>
+    </aside>
+  </article>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ski Trivia Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback {
+            transition: opacity 0.5s ease-in-out;
+        }
+        /* NEW: Crossed skis icon */
+        .lives-icon {
+            width: 34px;
+            height: 34px;
+            fill: #3b82f6; /* Tailwind blue-500 */
+            margin: 0 4px;
+        }
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            z-index: 50;
+            text-align: center;
+        }
+        .message-box-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+    </style>
+</head>
+<body class="bg-blue-100 min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="bg-white p-6 md:p-8 rounded-lg shadow-xl w-full max-w-xl text-center">
+
+        <h1 class="text-2xl md:text-3xl font-bold text-blue-600 mb-4">Ski Trivia Challenge!</h1>
+
+        <div class="flex justify-between items-center mb-6">
+            <div id="lives-container" class="flex items-center">
+                <span class="font-semibold mr-2">Lives:</span>
+            </div>
+            <div id="score-container">
+                <span class="font-semibold">Score: </span>
+                <span id="score" class="font-bold text-lg">0</span>
+            </div>
+        </div>
+
+        <div id="question-area" class="mb-6">
+            <p id="question-text" class="text-lg md:text-xl font-medium text-gray-700 min-h-[3em]">Loading question...</p>
+        </div>
+
+        <div id="answers-area" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+        <div id="feedback-area" class="min-h-[2em] mb-4">
+            <p id="feedback-text" class="text-lg font-semibold feedback opacity-0"></p>
+        </div>
+
+        <button id="restart-button" class="hidden mt-4 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 ease-in-out">
+            Play Again?
+        </button>
+
+    </div>
+
+    <div id="message-box-backdrop" class="message-box-backdrop hidden"></div>
+    <div id="message-box" class="message-box hidden">
+        <p id="message-text" class="mb-4 text-lg"></p>
+        <button id="message-close-button" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg">
+            OK
+        </button>
+    </div>
+
+    <!-- NEW: Crossed Skis SVG Symbol -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <symbol id="skis-svg" viewBox="0 0 24 24">
+          <path d="M3.5 2L4.9.6l16 16-1.4 1.4zM20.5 2l-16 16 1.4 1.4 16-16z"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const livesContainer = document.getElementById('lives-container');
+        const scoreElement = document.getElementById('score');
+        const questionTextElement = document.getElementById('question-text');
+        const answersArea = document.getElementById('answers-area');
+        const feedbackTextElement = document.getElementById('feedback-text');
+        const restartButton = document.getElementById('restart-button');
+        const messageBoxBackdrop = document.getElementById('message-box-backdrop');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+        const messageCloseButton = document.getElementById('message-close-button');
+
+        const questions = [
+            { question: "What does a 'Green Circle' ski run signify?", answers: ["Expert Only","Intermediate","Easiest","Terrain Park"], correctAnswerIndex: 2 },
+            { question: "Which company makes the popular 'Mindbender' ski series?", answers: ["Rossignol","Salomon","Atomic","K2"], correctAnswerIndex: 3 },
+            { question: "What does 'Après-ski' refer to?", answers: ["A type of ski binding","Early morning skiing","Social activities after skiing","A ski waxing technique"], correctAnswerIndex: 2 },
+            { question: "What shape signifies an 'Expert Only' ski run?", answers: ["Blue Square","Green Circle","Black Diamond","Double Black Diamond"], correctAnswerIndex: 3 },
+            { question: "Which country is St. Anton located in?", answers: ["Switzerland","France","Austria","Italy"], correctAnswerIndex: 2 },
+            { question: "What equipment protects your eyes?", answers: ["Helmet","Goggles","Balaclava","Scarf"], correctAnswerIndex: 1 },
+            { question: "Skiing on ungroomed natural snow is called?", answers: ["Groomer Skiing","Powder Skiing","Carving","Slalom"], correctAnswerIndex: 1 },
+            { question: "What does 'Blue Square' mean?", answers: ["Easiest","Intermediate","Advanced","Experts Only"], correctAnswerIndex: 1 },
+            { question: "What is a 'mogul'?", answers: ["Ski pole","Chairlift","Bump of snow","Boot brand"], correctAnswerIndex: 2 },
+            { question: "Which is NOT a ski brand?", answers: ["Volkl","Head","Burton","Fischer"], correctAnswerIndex: 2 }
+        ];
+
+        let score = 0;
+        let lives = 3;
+        let currentQuestionIndex = 0;
+        let questionsOrder = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showMessage(message) {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+            messageBoxBackdrop.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+            messageBoxBackdrop.classList.add('hidden');
+        }
+
+        function updateScoreDisplay() {
+            scoreElement.textContent = score;
+        }
+
+        function updateLivesDisplay() {
+            livesContainer.innerHTML = '<span class="font-semibold mr-2">Lives:</span>';
+            for (let i = 0; i < lives; i++) {
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("class", "lives-icon");
+                const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+                use.setAttributeNS("http://www.w3.org/1999/xlink", "href", "#skis-svg");
+                svg.appendChild(use);
+                livesContainer.appendChild(svg);
+            }
+        }
+
+        function showFeedback(text, isCorrect) {
+            feedbackTextElement.textContent = text;
+            feedbackTextElement.className =
+              `text-lg font-semibold feedback ${isCorrect ? "text-green-600" : "text-red-600"}`;
+            feedbackTextElement.style.opacity = 1;
+            setTimeout(() => feedbackTextElement.style.opacity = 0, 1500);
+        }
+
+        function displayQuestion() {
+            answersArea.innerHTML = '';
+            feedbackTextElement.style.opacity = 0;
+
+            if (currentQuestionIndex >= questionsOrder.length || lives <= 0) {
+                gameOver();
+                return;
+            }
+
+            const qData = questions[questionsOrder[currentQuestionIndex]];
+            questionTextElement.textContent = qData.question;
+
+            qData.answers.forEach((answer, index) => {
+                const button = document.createElement("button");
+                button.textContent = answer;
+                button.classList.add(
+                    "bg-blue-500", "hover:bg-blue-600", "text-white",
+                    "font-medium", "py-3", "px-4", "rounded-lg",
+                    "transition", "duration-200", "ease-in-out", "shadow"
+                );
+                button.dataset.answerIndex = index;
+                button.addEventListener("click", handleAnswer);
+                answersArea.appendChild(button);
+            });
+        }
+
+        function handleAnswer(event) {
+            const selectedButton = event.target;
+            const selectedIndex = parseInt(selectedButton.dataset.answerIndex);
+            const qData = questions[questionsOrder[currentQuestionIndex]];
+            const correctIndex = qData.correctAnswerIndex;
+
+            disableAnswerButtons();
+
+            if (selectedIndex === correctIndex) {
+                score += 10;
+                updateScoreDisplay();
+                showFeedback("Correct!", true);
+                selectedButton.classList.replace("bg-blue-500", "bg-green-500");
+                selectedButton.classList.replace("hover:bg-blue-600", "hover:bg-green-600");
+            } else {
+                lives--;
+                updateLivesDisplay();
+                showFeedback("Incorrect!", false);
+                selectedButton.classList.replace("bg-blue-500", "bg-red-500");
+                selectedButton.classList.replace("hover:bg-blue-600", "hover:bg-red-600");
+
+                const correctButton =
+                  answersArea.querySelector(`[data-answer-index="${correctIndex}"]`);
+                correctButton.classList.replace("bg-blue-500", "bg-green-500");
+                correctButton.classList.replace("hover:bg-blue-600", "hover:bg-green-600");
+
+                if (lives <= 0) {
+                    setTimeout(gameOver, 1600);
+                    return;
+                }
+            }
+
+            currentQuestionIndex++;
+            setTimeout(displayQuestion, 1600);
+        }
+
+        function disableAnswerButtons() {
+            const buttons = answersArea.querySelectorAll("button");
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add("opacity-70", "cursor-not-allowed");
+                btn.classList.remove("hover:bg-blue-600", "hover:bg-green-600", "hover:bg-red-600");
+            });
+        }
+
+        function gameOver() {
+            answersArea.innerHTML = '';
+            questionTextElement.textContent =
+              lives <= 0 ? "Game Over! You ran out of lives." : "Trivia Complete!";
+            showMessage(`Game Finished!\nYour final score is: ${score}`);
+            restartButton.classList.remove("hidden");
+        }
+
+        function initGame() {
+            score = 0;
+            lives = 3;
+            currentQuestionIndex = 0;
+            questionsOrder = Array.from(questions.keys());
+            shuffleArray(questionsOrder);
+            updateScoreDisplay();
+            updateLivesDisplay();
+            restartButton.classList.add("hidden");
+            hideMessage();
+            answersArea.innerHTML = '';
+            displayQuestion();
+        }
+
+        restartButton.addEventListener("click", initGame);
+        messageCloseButton.addEventListener("click", hideMessage);
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
+
